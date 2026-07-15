@@ -1,5 +1,10 @@
 # Cutellar Backend
 
+[![CI](https://github.com/Cutellar/cutellar-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/Cutellar/cutellar-backend/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-20-green.svg)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
+
 REST API for the Cutellar creator asset marketplace on Stellar/Soroban.
 
 ## Architecture
