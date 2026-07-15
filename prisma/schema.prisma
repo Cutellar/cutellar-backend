@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Author {
+  id        String   @id @default(cuid())
+  address   String   @unique
+  displayName String?
+  avatarUrl String?
+  bio       String?
+  website   String?
+  stripeAccountId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assets    Asset[]
+
+  @@index([address])
+}
+
+model Asset {
+  id              String   @id @default(cuid())
+  contractAssetId String   @unique
+  authorAddress   String
+  title           String
+  description     String?
+  category        String?
+  priceStroops    BigInt?
+  metadataUrl     String?
+  thumbnailUrl    String?
+  registeredAt    DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  author        Author          @relation(fields: [authorAddress], references: [address])
+  sales         Sale[]
+  licenses      License[]
+  royaltyPayouts RoyaltyPayout[]
+  offers        Offer[]
+  takedowns     DmcaTakedown[]
+
+  @@index([contractAssetId])
+  @@index([authorAddress])
+  @@index([category])
+  @@index([registeredAt])
+}
+
+model Sale {
+  id          String   @id @default(cuid())
+  assetId     String
+  buyer       String
+  priceStroops BigInt
+  txHash      String?
+  ledger      Int?
+  soldAt      DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id])
+
+  @@index([assetId])
+  @@index([buyer])
+  @@index([soldAt])
+  @@unique([assetId, buyer, txHash])
+}
+
+model License {
+  id          String   @id @default(cuid())
+  assetId     String
+  buyer       String
+  licenseType String
+  issuedAt    DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id])
+
+  @@unique([assetId, buyer])
+  @@index([buyer])
+  @@index([issuedAt])
+}
+
+model RoyaltyPayout {
+  id            String   @id @default(cuid())
+  assetId       String
+  amountStroops BigInt
+  txHash        String?
+  ledger        Int?
+  paidAt        DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id])
+
+  @@index([assetId])
+  @@index([paidAt])
+}
+
+model DmcaTakedown {
+  id            String   @id @default(cuid())
+  assetId       String
+  reporterEmail String
+  reporterName  String?
+  reason        String
+  evidenceUrls  String[]
+  legalBasis    String
+  status        String   @default("pending")
+  adminNotes    String?
+  createdAt     DateTime @default(now())
+  resolvedAt    DateTime?
+
+  asset Asset @relation(fields: [assetId], references: [id])
+
+  @@index([assetId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Offer {
+  id                   String   @id @default(cuid())
+  assetId              String
+  buyer                String
+  amountStroops        BigInt
+  counterAmountStroops BigInt?
+  message              String?
+  status               String   @default("pending")
+  createdAt            DateTime @default(now())
+  respondedAt          DateTime?
+
+  asset Asset @relation(fields: [assetId], references: [id])
+
+  @@index([assetId])
+  @@index([buyer])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SyncState {
+  id             String @id
+  lastLedger     Int    @default(0)
+  lastLedgerHash String?
+  updatedAt      DateTime @updatedAt
+}
